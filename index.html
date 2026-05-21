@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Fake GPS (Prototipe)</title>
+    <style>
+        /* Desain dasar untuk tampilan peta dan tombol */
+        body { font-family: Arial, sans-serif; text-align: center; margin: 0; padding: 20px; }
+        #map { height: 400px; width: 100%; max-width: 600px; margin: 20px auto; border-radius: 10px; border: 2px solid #ccc; }
+        .controls { margin-top: 20px; }
+        button { padding: 10px 20px; font-size: 16px; margin: 0 5px; cursor: pointer; border-radius: 5px; border: none; color: white; }
+        #btnStart { background-color: #28a745; }
+        #btnPause { background-color: #ffc107; color: black; }
+        #btnStop { background-color: #dc3545; }
+    </style>
+</head>
+<body>
+
+    <h2>Simulasi Fake GPS</h2>
+    
+    <!-- Area Peta -->
+    <div id="map"></div>
+
+    <!-- Tombol Kendali -->
+    <div class="controls">
+        <button id="btnStart" onclick="startGps()">Mulai</button>
+        <button id="btnPause" onclick="pauseGps()">Jeda</button>
+        <button id="btnStop" onclick="stopGps()">Berhenti</button>
+    </div>
+
+    <!-- Script Google Maps API (Ganti YOUR_API_KEY dengan kunci asli Anda) -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap" async defer></script>
+
+    <script>
+        // Deklarasi Variabel
+        let map;             // Menyimpan objek peta
+        let marker;          // Menyimpan kursor/ikon di peta
+        let intervalId;      // Untuk mengatur jalannya timer animasi
+        let isRunning = false; // Status apakah Fake GPS sedang berjalan
+
+        // Koordinat Awal (Contoh: Monas, Jakarta)
+        const startLat = -6.175392;
+        const startLng = 106.827153;
+        
+        // Posisi saat ini yang akan terus berubah
+        let currentLat = startLat;
+        let currentLng = startLng;
+
+        // Fungsi yang dipanggil pertama kali saat peta dimuat
+        function initMap() {
+            // Membuat peta
+            map = new google.maps.Map(document.getElementById("map"), {
+                center: { lat: startLat, lng: startLng },
+                zoom: 16,
+            });
+
+            // Membuat kursor (marker) dengan animasi bawaan
+            marker = new google.maps.Marker({
+                position: { lat: startLat, lng: startLng },
+                map: map,
+                title: "Kursor GPS Saya",
+                animation: google.maps.Animation.DROP // Animasi kursor jatuh saat awal
+            });
+        }
+
+        // Fungsi Tombol Mulai
+        function startGps() {
+            if (isRunning) return; // Mencegah klik ganda
+            isRunning = true;
+            
+            // Menjalankan fungsi perpindahan setiap 1 detik (1000 milidetik)
+            intervalId = setInterval(() => {
+                // Modifikasi koordinat (Mensimulasikan pergerakan ke arah timur laut)
+                currentLat += 0.0001; 
+                currentLng += 0.0001;
+
+                const newPosition = { lat: currentLat, lng: currentLng };
+                
+                // Memperbarui posisi kursor di peta (Ini adalah animasinya)
+                marker.setPosition(newPosition);
+                map.panTo(newPosition); // Peta mengikuti kursor
+            }, 1000);
+        }
+
+        // Fungsi Tombol Jeda
+        function pauseGps() {
+            isRunning = false;
+            clearInterval(intervalId); // Menghentikan timer, posisi tetap di tempat terakhir
+        }
+
+        // Fungsi Tombol Berhenti
+        function stopGps() {
+            pauseGps(); // Menghentikan pergerakan
+            
+            // Kembalikan ke titik awal
+            currentLat = startLat;
+            currentLng = startLng;
+            
+            const startPosition = { lat: currentLat, lng: currentLng };
+            marker.setPosition(startPosition);
+            map.panTo(startPosition);
+        }
+    </script>
+</body>
+</html>
